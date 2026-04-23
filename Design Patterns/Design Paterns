@@ -1,0 +1,71 @@
+Design patterns are proven, reusable solutions to commonly occurring problems in software design. They are not code you copy — they are blueprints you adapt.
+
+Design Patterns = reusable solutions to common problems
+
+
+
+3 Categories:
+├── Creational  — HOW objects are created
+├── Structural  — HOW objects are composed/connected
+└── Behavioral  — HOW objects communicate/interact
+
+🏗️ CREATIONAL PATTERNS
+
+🔷 1. Singleton Pattern
+
+Ensure a class has only one instance throughout the application, with a global access point to it.
+
+
+class Singleton {
+    private static Singleton instance = new Singleton();
+
+    private Singleton() {}
+
+    public static Singleton getInstance() {
+        return instance;
+    }
+}
+
+
+When to Use
+
+Database connection pools
+Configuration managers
+Logger instances
+Cache managers
+Thread pools
+
+🔷 2. Factory Pattern
+
+👉 Create objects without exposing logic
+
+Define an interface for creating objects but let subclasses or a factory method decide which class to instantiate. The caller doesn't need to know the concrete class.
+
+🧱 STRUCTURAL PATTERNS
+
+🔷 3. Adapter Pattern
+
+👉 Convert one interface to another
+
+Allows incompatible interfaces to work together by wrapping one class with another that the client expects. It's a translator between two interfaces.
+
+🔷 4. Decorator Pattern
+
+👉 Add extra features dynamically
+
+Dynamically add behavior to an object without changing its class. Decorators wrap the original object and add functionality before/after delegating to it.
+
+🎭 BEHAVIORAL PATTERNS
+
+🔷 5. Strategy Pattern
+
+👉 Change behavior at runtime
+
+Define a family of algorithms, encapsulate each one, and make them interchangeable at runtime. The strategy is injected — the context doesn't hard-code which algorithm to use.
+
+🔷 6. Observer Pattern
+
+👉 Notify multiple objects
+
+Define a one-to-many dependency — when one object (Subject) changes state, all its dependents (Observers) are automatically notified and updated.
+
