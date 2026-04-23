@@ -1,0 +1,57 @@
+Functional Interface = interface with ONLY ONE method
+
+Lambda works ONLY with functional interfaces
+
+Functional Interface = type of work
+Lambda = actual work
+
+🟢 4 MAIN FUNCTIONAL INTERFACES
+
+| Interface | Takes   | Returns | Use        |
+| --------- | ------- | ------- | ---------- |
+| Function  | input   | output  | transform  |
+| Predicate | input   | boolean | check      |
+| Consumer  | input   | nothing | print/save |
+| Supplier  | nothing | output  | generate   |
+
+
+🟢 1. FUNCTION (T → R)
+
+👉 Takes input → returns output
+
+Function<String, Integer> wordLength = str -> str.length();
+
+👉 Input: String
+👉 Output: Integer
+
+“Function is used to transform data.”
+
+🟢 2. PREDICATE (T → boolean)
+
+Predicate<String> isLongName = name -> name.length() > 5;
+
+“Predicate is used for filtering or validation.”
+
+🟢 3. CONSUMER (T → void)
+
+👉 Takes input → does something → no return
+
+Consumer<String> logInfo = msg -> System.out.println(msg);
+
+“Consumer is used for side effects like logging or printing.”
+
+🟢 4. SUPPLIER (→ T)
+
+👉 No input → returns value
+
+Supplier<List<String>> listFactory = ArrayList::new;
+
+“Supplier is used to generate or provide data.”
+
+🟢 5. BIFUNCTION (2 inputs → output)
+
+BiFunction<String, Integer, String> repeat =
+    (str, times) -> str.repeat(times);
+
+“BiFunction is used when you need to work with two inputs.”
+

@@ -1,0 +1,52 @@
+METHOD REFERENCE
+
+Method Reference = shortcut of lambda
+
+👉 Instead of writing full lambda
+👉 Just point to existing method
+
+❌ Lambda
+
+x -> Integer.parseInt(x)
+
+✅ Method Reference
+
+Integer::parseInt
+
+👉 Same meaning ✔️
+👉 Shorter code ✔️
+
+🎯 RULE
+
+ClassName::methodName
+
+🚀 4 TYPES
+
+🟢 1. STATIC METHOD REFERENCE
+
+numbers.stream().map(Integer::parseInt)
+
+🟢 2. INSTANCE METHOD (GENERAL)
+
+names.stream()
+     .map(String::toUpperCase)
+
+Each string → convert to uppercase
+
+🟢 3. INSTANCE METHOD (SPECIFIC OBJECT)
+
+String prefix = "Hello, ";
+
+names.stream()
+     .map(prefix::concat)
+
+Add "Hello, " to each name
+
+name -> prefix.concat(name)
+
+🟢 4. CONSTRUCTOR REFERENCE 🔥
+
+.map(User::new)
+
+Create new User object for each name
+

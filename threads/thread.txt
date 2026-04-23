@@ -1,0 +1,141 @@
+Multithreading & Concurrency in Java
+
+
+Every production backend system handles multiple requests simultaneously. Without understanding concurrency, you'll write code that works perfectly in testing but corrupts data, deadlocks, or crashes under real load.
+
+
+1. The Basics — Process vs Thread
+
+Process = a running program (its own memory space)
+Thread  = a lightweight unit of execution WITHIN a process
+          (shares memory with other threads in same process)
+
+Your Spring Boot app:
+  Process → JVM
+    ├── Thread: HTTP Request 1  (user Alice placing order)
+    ├── Thread: HTTP Request 2  (user Bob checking cart)
+    ├── Thread: Scheduled Job   (nightly report generation)
+    └── Thread: GC Thread       (garbage collection)
+
+ 2. Creating Threads — 4 Ways
+
+ // ──────────────────────────────────────────
+// WAY 1: Extend Thread class
+// ──────────────────────────────────────────
+public class ReportGeneratorThread extends Thread {
+    private final String reportType;
+
+    public ReportGeneratorThread(String reportType) {
+        this.reportType = reportType;
+    }
+
+    @Override
+    public void run() {
+        System.out.println("Generating " + reportType +
+            " report on thread: " + Thread.currentThread().getName());
+    }
+}
+
+// ──────────────────────────────────────────
+// WAY 2: Implement Runnable (PREFERRED over extending Thread)
+// ──────────────────────────────────────────
+public class EmailSenderTask implements Runnable {
+    private final String recipient;
+
+    public EmailSenderTask(String recipient) {
+        this.recipient = recipient;
+    }
+
+    @Override
+    public void run() {
+        System.out.println("Sending email to: " + recipient +
+            " | Thread: " + Thread.currentThread().getName());
+    }
+}
+
+// ──────────────────────────────────────────
+// WAY 3: Callable — like Runnable but RETURNS a result
+// ──────────────────────────────────────────
+public class PriceCalculatorTask implements Callable<Double> {
+    private final Long productId;
+
+    public PriceCalculatorTask(Long productId) {
+        this.productId = productId;
+    }
+
+    @Override
+    public Double call() throws Exception {
+        // Simulate price calculation
+        Thread.sleep(100);
+        return productId * 99.99; // dummy price
+    }
+}
+
+// ──────────────────────────────────────────
+// WAY 4: Lambda (Java 8+) — cleanest for simple tasks
+// ──────────────────────────────────────────
+
+public class ThreadCreationDemo {
+    public static void main(String[] args) throws Exception {
+
+        // Way 1
+        ReportGeneratorThread t1 = new ReportGeneratorThread("Sales");
+        t1.start(); // ← Always call start(), NEVER run() directly!
+
+        // Way 2
+        Thread t2 = new Thread(new EmailSenderTask("alice@test.com"));
+        t2.start();
+
+        // Way 3 — Callable with Future
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Future<Double> futurePrice = executor.submit(new PriceCalculatorTask(42L));
+        System.out.println("Doing other work while price calculates...");
+        Double price = futurePrice.get(); // Blocks until result is ready
+        System.out.println("Calculated price: " + price);
+        executor.shutdown();
+
+        // Way 4 — Lambda
+        Thread t4 = new Thread(() ->
+            System.out.println("Lambda thread: " + Thread.currentThread().getName())
+        );
+        t4.start();
+    }
+}
+
+3. Thread Lifecycle
+
+NEW ──→ RUNNABLE ──→ RUNNING ──→ TERMINATED
+              ↑          |
+              |          ↓
+              └── BLOCKED/WAITING/TIMED_WAITING
+
+NEW          : Thread created, start() not called yet
+RUNNABLE     : Ready to run, waiting for CPU
+RUNNING      : Actively executing on CPU
+BLOCKED      : Waiting to acquire a lock (synchronized)
+WAITING      : Waiting indefinitely (wait(), join())
+TIMED_WAITING: Waiting for a set time (sleep(ms), wait(ms))
+TERMINATED   : run() completed or exception thrown
+
+4. The Core Problem — Race Condition
+
+A race condition occurs when multiple threads access and modify shared data at the same time, leading to unpredictable or incorrect results.
+
+5. Synchronization — Fixing Race Conditions
+
+“The synchronized keyword ensures that only one thread can access the critical section at a time, preventing race conditions.”
+
+ 6. Deadlock — The Silent Killer
+
+ Deadlock = Two or more threads waiting for each other forever
+
+ WHY DEADLOCK HAPPENS
+
+ 1. Mutual exclusion (resource locked)
+2. Hold and wait
+3. No preemption (can't force release)
+4. Circular wait
+
+“Deadlock occurs when two or more threads wait indefinitely for each other’s resources. It can be prevented by maintaining a consistent lock ordering.”
+
+

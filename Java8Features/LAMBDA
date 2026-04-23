@@ -1,0 +1,63 @@
+Lambda = short way to write a function
+
+Lambda = method without name
+
+BEFORE JAVA 8 (OLD WAY 😓)
+
+Comparator<String> oldWay = new Comparator<String>() {
+    public int compare(String a, String b) {
+        return a.length() - b.length();
+    }
+};
+
+👉 Problems:
+
+Too long
+Too much code
+
+
+AFTER JAVA 8 (LAMBDA 😍)
+
+Comparator<String> lambdaWay = (a, b) -> a.length() - b.length();
+
+👉 Same logic
+👉 Very short
+
+(parameters) -> { logic }
+
+🔥 BASIC EXAMPLES
+
+🟢 1. NO PARAMETER
+
+Runnable r = () -> System.out.println("Hello");
+
+🟢 2. ONE PARAMETER
+
+Consumer<String> print = name -> System.out.println(name);
+
+🟢 3. TWO PARAMETERS
+
+Comparator<String> compare = (a, b) -> a.length() - b.length();
+
+🟢 4. MULTIPLE STATEMENTS
+
+Consumer<String> printWithLength = name -> {
+    System.out.println("Name: " + name);
+    System.out.println("Length: " + name.length());
+};
+
+🎯 REAL USAGE
+
+🟢 1. SORT LIST
+
+List<String> names = Arrays.asList("Alice", "Bob", "Charlie");
+names.sort((a, b) -> a.length() - b.length());
+
+🟢 2. THREAD
+
+new Thread(() -> System.out.println("Running")).start();
+
+🟢 3. FILTER
+
+names.removeIf(name -> name.length() > 4);
+

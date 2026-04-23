@@ -1,0 +1,34 @@
+SOLID is a set of 5 design principles introduced by Robert C. Martin (Uncle Bob) that make software easier to maintain, extend, and understand.
+
+S — Single Responsibility Principle
+O — Open/Closed Principle
+L — Liskov Substitution Principle
+I — Interface Segregation Principle
+D — Dependency Inversion Principle
+
+🔷 S — Single Responsibility Principle (SRP)
+
+A class should have only one reason to change — it should do one thing and do it well.
+
+One class = One job
+
+🧠 EASY UNDERSTANDING
+
+👉 If a class has multiple responsibilities, then:
+
+❌ Hard to maintain
+❌ Hard to debug
+❌ Risky to change
+
+🔷 O — Open/Closed Principle (OCP)
+
+A class should be open for extension but closed for modification. Add new behavior by adding new code, not changing existing tested code.
+
+Add feature → create new class ✔️
+
+🔷 L — Liskov Substitution Principle (LSP)
+
+Objects of a subclass should be replaceable for objects of the parent class without breaking the application. A child class must honor the contract of its parent.
+
+Child class should behave like parent class
+

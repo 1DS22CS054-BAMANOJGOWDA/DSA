@@ -1,0 +1,604 @@
+Oops - Organizing code using classes and objects
+
+4 main pillers of Ooops
+
+1.ENCAPSULATION
+
+*Wrapping data + methods into single class
+
+*Encapsulation means bundling data and methods 
+ together inside a class, and restricting direct access to internal data using access modifiers (private, protected, public).
+
+public class BankAccount {
+
+    // Private fields — hidden from outside world
+    private String accountHolder;
+    private double balance;
+
+    // Constructor
+    public BankAccount(String accountHolder, double initialBalance) {
+        this.accountHolder = accountHolder;
+        this.balance = initialBalance;
+    }
+
+    // Controlled access via public methods (getters/setters)
+    public String getAccountHolder() {
+        return accountHolder;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    // Business logic inside the class — not exposed raw
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Deposit amount must be positive");
+        }
+        balance += amount;
+        System.out.println("Deposited: " + amount + " | New Balance: " + balance);
+    }
+
+    public void withdraw(double amount) {
+        if (amount > balance) {
+            throw new IllegalArgumentException("Insufficient funds");
+        }
+        balance -= amount;
+        System.out.println("Withdrawn: " + amount + " | New Balance: " + balance);
+    }
+}
+
+// Usage
+public class Main {
+    public static void main(String[] args) {
+        BankAccount account = new BankAccount("Alice", 1000.0);
+        account.deposit(500.0);    // ✅ Controlled
+        account.withdraw(200.0);   // ✅ Controlled
+        // account.balance = 99999; ❌ Compile error — private!
+    }
+}
+
+
+2.INHERITANCE
+
+*ONE class extending another class
+
+*Inheritance allows a class (child/subclass) to reuse properties and methods of another class (parent/superclass). It models IS-A relationships.
+
+// Parent class
+public class Vehicle {
+    protected String brand;
+    protected int speed;
+
+    public Vehicle(String brand, int speed) {
+        this.brand = brand;
+        this.speed = speed;
+    }
+
+    public void move() {
+        System.out.println(brand + " is moving at " + speed + " km/h");
+    }
+
+    public void stop() {
+        System.out.println(brand + " has stopped.");
+    }
+}
+
+// Child class — inherits Vehicle, adds its own behavior
+public class Car extends Vehicle {
+    private int numberOfDoors;
+
+    public Car(String brand, int speed, int numberOfDoors) {
+        super(brand, speed); // Call parent constructor
+        this.numberOfDoors = numberOfDoors;
+    }
+
+    public void honk() {
+        System.out.println(brand + " goes beep beep! 🚗");
+    }
+
+    @Override
+    public String toString() {
+        return "Car[brand=" + brand + ", doors=" + numberOfDoors + "]";
+    }
+}
+
+// Another child
+public class Truck extends Vehicle {
+    private double payloadTons;
+
+    public Truck(String brand, int speed, double payloadTons) {
+        super(brand, speed);
+        this.payloadTons = payloadTons;
+    }
+
+    public void loadCargo() {
+        System.out.println(brand + " loading " + payloadTons + " tons of cargo.");
+    }
+}
+
+// Usage
+public class Main {
+    public static void main(String[] args) {
+        Car car = new Car("Toyota", 120, 4);
+        car.move();    // Inherited from Vehicle
+        car.honk();    // Car's own method
+
+        Truck truck = new Truck("Volvo", 80, 10.5);
+        truck.move();       // Inherited
+        truck.loadCargo();  // Truck's own
+    }
+}
+
+
+
+3.POLYMORPHYSM
+
+many forms or behavior of single methods
+
+
+Polymorphism means "many forms" — the same method name behaves differently based on the object. Two types:
+
+Compile-time (Method Overloading) — same method name, different parameters
+Runtime (Method Overriding) — subclass redefines parent's method
+
+
+// Runtime Polymorphism (most important in real projects)
+public abstract class PaymentMethod {
+    public abstract void pay(double amount); // Each subclass must define this
+}
+
+public class CreditCard extends PaymentMethod {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Paid ₹" + amount + " via Credit Card 💳");
+    }
+}
+
+public class UPI extends PaymentMethod {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Paid ₹" + amount + " via UPI 📱");
+    }
+}
+
+public class Cash extends PaymentMethod {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Paid ₹" + amount + " in Cash 💵");
+    }
+}
+
+// The power of polymorphism — one reference type, many behaviors
+public class PaymentProcessor {
+    public void processPayment(PaymentMethod method, double amount) {
+        method.pay(amount); // Doesn't know or care which type!
+    }
+}
+
+// Compile-time Polymorphism (Method Overloading)
+public class Calculator {
+    public int add(int a, int b) { return a + b; }
+    public double add(double a, double b) { return a + b; }
+    public int add(int a, int b, int c) { return a + b + c; }
+}
+
+// Usage
+public class Main {
+    public static void main(String[] args) {
+        PaymentProcessor processor = new PaymentProcessor();
+
+        PaymentMethod[] methods = {
+            new CreditCard(), new UPI(), new Cash()
+        };
+
+        for (PaymentMethod method : methods) {
+            processor.processPayment(method, 499.0);
+        }
+
+        // Overloading
+        Calculator calc = new Calculator();
+        System.out.println(calc.add(2, 3));          // calls int version
+        System.out.println(calc.add(2.5, 3.5));      // calls double version
+    }
+}
+
+
+
+polymorphism allows method overloading and method overriding
+
+
+4.ABSTRACTION
+
+hides implementation part and shows only functionality
+
+Abstraction means hiding implementation complexity and only exposing what is necessary. You define what to do, not how to do it. Achieved via abstract class or interface.
+
+abstract class Animal{
+    abstract void sound();
+}
+
+// Interface — pure abstraction (what, not how)
+public interface NotificationService {
+    void sendNotification(String recipient, String message);
+    void sendBulkNotification(List<String> recipients, String message);
+}
+
+// Concrete implementation 1
+public class EmailNotification implements NotificationService {
+    @Override
+    public void sendNotification(String recipient, String message) {
+        System.out.println("📧 Sending EMAIL to " + recipient + ": " + message);
+        // Real email logic (SMTP, etc.) hidden here
+    }
+
+    @Override
+    public void sendBulkNotification(List<String> recipients, String message) {
+        recipients.forEach(r -> sendNotification(r, message));
+    }
+}
+
+// Concrete implementation 2
+public class SMSNotification implements NotificationService {
+    @Override
+    public void sendNotification(String recipient, String message) {
+        System.out.println("📱 Sending SMS to " + recipient + ": " + message);
+        // Real SMS gateway logic hidden here
+    }
+
+    @Override
+    public void sendBulkNotification(List<String> recipients, String message) {
+        recipients.forEach(r -> sendNotification(r, message));
+    }
+}
+
+// Abstract class — partial abstraction (common + abstract methods)
+public abstract class ReportGenerator {
+    // Template method pattern — defines skeleton
+    public final void generateReport() {
+        fetchData();           // abstract — child defines
+        formatData();          // abstract — child defines
+        exportReport();        // common for all
+    }
+
+    protected abstract void fetchData();
+    protected abstract void formatData();
+
+    private void exportReport() {
+        System.out.println("Exporting report as PDF...");
+    }
+}
+
+// Usage
+public class Main {
+    public static void main(String[] args) {
+        NotificationService service = new EmailNotification(); // abstraction
+        service.sendNotification("alice@example.com", "Your order is shipped!");
+
+        service = new SMSNotification(); // swap implementation easily!
+        service.sendNotification("+91-9876543210", "OTP: 482910");
+    }
+}
+
+
+Java Collections Framework
+
+
+The Java Collections Framework is a unified architecture for storing, retrieving, and manipulating
+ groups of objects. It's one of the most used parts of Java in real backend projects — every API,
+  every database query result, every batch job uses collections.
+
+
+  java.util.Collection (interface)
+│
+├── List (interface)          → Ordered, allows duplicates
+│   ├── ArrayList
+│   ├── LinkedList
+│   └── Vector (legacy)
+│
+├── Set (interface)           → No duplicates
+│   ├── HashSet
+│   ├── LinkedHashSet
+│   └── TreeSet
+│
+└── Queue (interface)         → FIFO ordering
+    ├── PriorityQueue
+    └── LinkedList
+
+java.util.Map (interface)     → Key-Value pairs (NOT a Collection)
+    ├── HashMap
+    ├── LinkedHashMap
+    ├── TreeMap
+    └── Hashtable (legacy)
+
+
+1. LIST — Ordered, Index-Based, Allows Duplicates
+
+ArrayList vs LinkedList
+
+import java.util.*;
+
+public class ListDemo {
+    public static void main(String[] args) {
+
+        // ✅ ArrayList — backed by a dynamic array
+        List<String> productNames = new ArrayList<>();
+        productNames.add("Laptop");
+        productNames.add("Phone");
+        productNames.add("Tablet");
+        productNames.add("Phone");       // Duplicates allowed
+        productNames.add(1, "Monitor");  // Insert at index
+
+        System.out.println(productNames);         // [Laptop, Monitor, Phone, Tablet, Phone]
+        System.out.println(productNames.get(2));  // O(1) — fast random access → Phone
+        productNames.remove("Phone");             // Removes FIRST occurrence
+        System.out.println(productNames);         // [Laptop, Monitor, Tablet, Phone]
+
+        // Iterating — always prefer for-each or stream
+        for (String name : productNames) {
+            System.out.println("Product: " + name);
+        }
+
+        // ✅ LinkedList — backed by doubly-linked nodes
+        LinkedList<String> taskQueue = new LinkedList<>();
+        taskQueue.addFirst("Urgent Task");   // Add to front — O(1)
+        taskQueue.addLast("Normal Task");    // Add to end  — O(1)
+        taskQueue.add("Low Priority Task");
+
+        System.out.println(taskQueue.peekFirst()); // Look at front without removing
+        System.out.println(taskQueue.pollFirst()); // Remove from front — O(1)
+        System.out.println(taskQueue);
+    }
+}
+
+ArrayList Internal Working
+
+Initial capacity = 10 (default)
+
+[0][1][2][3][4][5][6][7][8][9]  ← backing array
+
+When full → new array created with size = oldSize * 1.5
+(e.g., 10 → 15 → 22 → 33...)
+
+add(element)    → O(1) amortized  (O(n) when resize happens)
+get(index)      → O(1)            (direct array access)
+remove(index)   → O(n)            (shift elements left)
+contains(obj)   → O(n)            (linear scan)
+
+ LinkedList Internal Working
+
+ Node structure:
+[prev | data | next] ↔ [prev | data | next] ↔ [prev | data | next]
+  null  "A"   →              "B"   →              "C"   null
+
+add(element)       → O(1) at head/tail
+get(index)         → O(n) must traverse from head
+remove(head/tail)  → O(1)
+remove(middle)     → O(n) to find, O(1) to unlink
+
+
+2. SET — No Duplicates, Unordered (mostly)
+
+public class SetDemo {
+    public static void main(String[] args) {
+
+        // ✅ HashSet — fastest, NO ordering guarantee
+        Set<String> visitedUrls = new HashSet<>();
+        visitedUrls.add("/home");
+        visitedUrls.add("/about");
+        visitedUrls.add("/home");   // Duplicate — silently ignored!
+        visitedUrls.add("/contact");
+
+        System.out.println(visitedUrls);            // Order NOT guaranteed
+        System.out.println(visitedUrls.contains("/home")); // O(1) — very fast!
+
+        // ✅ LinkedHashSet — insertion order maintained
+        Set<String> orderedCategories = new LinkedHashSet<>();
+        orderedCategories.add("Electronics");
+        orderedCategories.add("Clothing");
+        orderedCategories.add("Books");
+        orderedCategories.add("Electronics"); // Duplicate ignored, order preserved
+
+        System.out.println(orderedCategories); // [Electronics, Clothing, Books]
+
+        // ✅ TreeSet — sorted order (natural or custom)
+        Set<Integer> sortedScores = new TreeSet<>();
+        sortedScores.add(85);
+        sortedScores.add(92);
+        sortedScores.add(67);
+        sortedScores.add(78);
+
+        System.out.println(sortedScores); // [67, 78, 85, 92] — always sorted!
+
+        // TreeSet with custom comparator — sort strings by length
+        Set<String> byLength = new TreeSet<>(Comparator.comparingInt(String::length));
+        byLength.add("Banana");
+        byLength.add("Apple");
+        byLength.add("Fig");
+        byLength.add("Kiwi"); // Same length as "Fig" → treated as duplicate!
+
+        System.out.println(byLength); // [Fig, Apple, Banana]
+
+        // ✅ Real-world use: Remove duplicates from a list
+        List<String> rawEmails = Arrays.asList(
+            "alice@test.com", "bob@test.com", "alice@test.com", "carol@test.com"
+        );
+        Set<String> uniqueEmails = new LinkedHashSet<>(rawEmails); // preserves order
+        System.out.println(uniqueEmails);
+    }
+}
+
+ HashSet Internal Working
+
+ HashSet is backed by a HashMap internally!
+
+add("apple") →
+  1. Compute hashCode("apple") = 93029210
+  2. bucket index = hashCode % arraySize
+  3. Store in that bucket
+
+If two keys land in same bucket → COLLISION
+Handled by: chaining (LinkedList/Tree in bucket)
+
+Java 8+: If bucket chain > 8 nodes → converts to Red-Black Tree
+         If bucket shrinks < 6 nodes → converts back to LinkedList
+
+contains(key) → O(1) average, O(n) worst case (all collisions)
+
+
+3. MAP — Key-Value Pairs
+
+public class MapDemo {
+    public static void main(String[] args) {
+
+        // ✅ HashMap — most common, no order guarantee
+        Map<String, Integer> wordCount = new HashMap<>();
+        wordCount.put("java", 10);
+        wordCount.put("python", 7);
+        wordCount.put("java", 15);  // Overwrites previous value!
+
+        System.out.println(wordCount.get("java"));           // 15
+        System.out.println(wordCount.getOrDefault("ruby", 0)); // 0 — safe!
+        System.out.println(wordCount.containsKey("python")); // true
+
+        // putIfAbsent — only puts if key doesn't exist
+        wordCount.putIfAbsent("java", 99);  // Won't overwrite — java already exists
+        System.out.println(wordCount.get("java")); // Still 15
+
+        // ✅ Merge — great for counting/aggregating
+        Map<String, Integer> inventory = new HashMap<>();
+        String[] arrivals = {"apple", "banana", "apple", "orange", "banana", "apple"};
+
+        for (String fruit : arrivals) {
+            inventory.merge(fruit, 1, Integer::sum); // Add 1, or sum if exists
+        }
+        System.out.println(inventory); // {apple=3, banana=2, orange=1}
+
+        // ✅ computeIfAbsent — great for grouping
+        Map<String, List<String>> groupedByDept = new HashMap<>();
+        String[][] employees = {
+            {"Engineering", "Alice"},
+            {"Engineering", "Bob"},
+            {"Marketing", "Carol"},
+            {"Engineering", "Dave"}
+        };
+
+        for (String[] emp : employees) {
+            groupedByDept
+                .computeIfAbsent(emp[0], k -> new ArrayList<>())
+                .add(emp[1]);
+        }
+        System.out.println(groupedByDept);
+        // {Engineering=[Alice, Bob, Dave], Marketing=[Carol]}
+
+        // ✅ Iterating a Map — always use entrySet for key+value
+        for (Map.Entry<String, List<String>> entry : groupedByDept.entrySet()) {
+            System.out.println("Dept: " + entry.getKey() +
+                               " | Employees: " + entry.getValue());
+        }
+
+        // ✅ LinkedHashMap — insertion order preserved
+        Map<String, String> config = new LinkedHashMap<>();
+        config.put("host", "localhost");
+        config.put("port", "8080");
+        config.put("db", "orders_db");
+        config.forEach((k, v) -> System.out.println(k + "=" + v));
+        // Prints in insertion order
+
+        // ✅ TreeMap — sorted by key
+        Map<String, Double> productPrices = new TreeMap<>();
+        productPrices.put("Zebra Pen", 45.0);
+        productPrices.put("Apple MacBook", 120000.0);
+        productPrices.put("Mouse", 599.0);
+
+        System.out.println(productPrices);
+        // {Apple MacBook=120000.0, Mouse=599.0, Zebra Pen=45.0} — alphabetical!
+    }
+}
+
+HashMap Internal Working (Critical for Interviews!)
+
+Backing structure: array of "buckets" (default size 16)
+
+put("name", "Alice"):
+  Step 1: hash = "name".hashCode()  → some int
+  Step 2: index = (n-1) & hash      → e.g., index 5
+  Step 3: store Entry{key="name", value="Alice"} at index 5
+
+Collision (two keys → same index):
+  Java 7:  LinkedList chain in bucket
+  Java 8+: LinkedList → Red-Black Tree when chain > 8 entries
+
+Load Factor = 0.75 (default)
+When (entries / buckets) > 0.75 → REHASH
+  → New array of size = 2× old
+  → All entries recomputed and moved
+
+get("name"):
+  Step 1: compute hash → index 5
+  Step 2: check bucket at index 5
+  Step 3: compare keys using .equals()
+  → O(1) average
+
+4. Concurrent Collections (Real-World Critical)
+
+import java.util.concurrent.*;
+
+public class ConcurrentCollectionsDemo {
+
+    // ❌ BAD — HashMap is NOT thread-safe
+    // Multiple threads writing → data corruption, infinite loops!
+    private Map<String, Integer> unsafeMap = new HashMap<>();
+
+    // ✅ Option 1: ConcurrentHashMap — thread-safe, high performance
+    // Uses segment-level locking (not whole-map lock)
+    private Map<String, Integer> safeMap = new ConcurrentHashMap<>();
+
+    // ✅ Option 2: CopyOnWriteArrayList — thread-safe List
+    // Best for: read-heavy, rare writes (event listeners, config)
+    private List<String> listeners = new CopyOnWriteArrayList<>();
+
+    // ✅ Option 3: BlockingQueue — producer-consumer pattern
+    private BlockingQueue<String> taskQueue = new LinkedBlockingQueue<>(100);
+
+    public void producerConsumerExample() throws InterruptedException {
+        // Producer thread
+        new Thread(() -> {
+            try {
+                taskQueue.put("task-1"); // Blocks if queue is full
+                taskQueue.put("task-2");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
+
+        // Consumer thread
+        new Thread(() -> {
+            try {
+                String task = taskQueue.take(); // Blocks if queue is empty
+                System.out.println("Processing: " + task);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
+    }
+}
+
+ 5. Choosing the Right Collection
+
+ NEED                                    USE
+──────────────────────────────────────────────────────
+Ordered list, fast access by index   → ArrayList
+Frequent insert/delete at head/tail  → LinkedList
+Fast lookup, no duplicates           → HashSet
+No duplicates + insertion order      → LinkedHashSet
+No duplicates + sorted               → TreeSet
+Key-value, fast lookup               → HashMap
+Key-value + insertion order          → LinkedHashMap
+Key-value + sorted keys              → TreeMap
+Thread-safe key-value                → ConcurrentHashMap
+Thread-safe read-heavy list          → CopyOnWriteArrayList
+Producer-consumer task passing       → LinkedBlockingQueue
+Priority-based processing            → PriorityQueue
+
+

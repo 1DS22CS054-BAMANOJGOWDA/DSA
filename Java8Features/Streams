@@ -1,0 +1,59 @@
+Streams
+
+Stream = pipeline to process data
+
+Data → filter → map → sort → result
+
+🧠 BASIC STRUCTURE
+
+Source → Intermediate → Terminal
+
+🟢 1. SOURCE
+
+👉 Where data comes from
+
+List<Integer> list = Arrays.asList(1,2,3,4);
+
+🟢 2. INTERMEDIATE OPERATIONS
+
+👉 Transform data (NOT executed immediately ⚠️)
+
+filter()
+map()
+sorted()
+
+🟢 3. TERMINAL OPERATION
+
+👉 Actually runs everything
+
+collect()
+forEach()
+count()
+
+🎯 SIMPLE EXAMPLE
+
+List<Integer> list = Arrays.asList(1,2,3,4,5);
+
+list.stream()
+    .filter(n -> n > 2)     // keep > 2
+    .map(n -> n * 2)        // multiply
+    .forEach(System.out::println);
+
+🚀 IMPORTANT OPERATIONS
+
+🟢 1. filter() 🔥
+🟢 2. map() 🔥
+🟢 3. distinct()
+🟢 4. sorted()
+🟢 5. flatMap()
+
+🟢 6. limit() / skip()
+🟢 7. peek()
+
+🚀 TERMINAL OPERATIONS
+
+🟢 collect()
+🟢 count()
+🟢 reduce() 🔥
+🟢 max()
+🟢 anyMatch()

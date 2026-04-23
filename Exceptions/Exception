@@ -1,0 +1,34 @@
+Exception Handling
+
+An exception is an unexpected event that disrupts normal program flow. Java's exception handling mechanism lets you detect, respond to, and recover from these events gracefully — instead of crashing.
+
+🔷 1. The Exception Hierarchy
+
+java.lang.Throwable
+├── Error                          ← JVM-level, don't catch these
+│   ├── OutOfMemoryError
+│   ├── StackOverflowError
+│   └── VirtualMachineError
+│
+└── Exception
+    ├── Checked Exceptions          ← Must handle (compile enforces it)
+    │   ├── IOException
+    │   ├── SQLException
+    │   ├── FileNotFoundException
+    │   └── ParseException
+    │
+    └── RuntimeException (Unchecked) ← Optional to handle
+        ├── NullPointerException
+        ├── IllegalArgumentException
+        ├── IndexOutOfBoundsException
+        ├── ClassCastException
+        └── ArithmeticException
+
+
+🔷 2. Checked vs Unchecked Exceptions
+
+Simple Explanation
+
+Checked — The compiler forces you to handle them. These are recoverable situations the caller should know about (file not found, network timeout).
+Unchecked — Runtime exceptions from programming errors or invalid inputs. Compiler doesn't enforce handling.
+

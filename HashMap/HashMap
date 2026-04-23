@@ -1,0 +1,86 @@
+Array lookup  → O(n)  — scan every element
+HashMap lookup → O(1)  — direct key access
+
+Whenever you find yourself thinking:
+"Have I seen this before?"
+"How many times did X appear?"
+"Which elements go together?"
+
+→ That's your HashMap trigger!
+
+Build entire map first, then search:
+→ Works but needs extra check to avoid using same index twice
+→ nums = [3, 3], target = 6
+→ map = {3:1} (second 3 overwrites first!)
+→ Can miss the answer!
+
+Build as you go:
+→ At each index, check if complement EXISTS in map so far
+→ If yes → found it! indices are current + stored
+→ If no  → add current to map, move on
+→ Never uses same element twice ✅
+
+🎯 Visual Trace
+
+nums = [2, 7, 11, 15], target = 9
+
+i=0, val=2, complement=9-2=7
+     map = {}  → 7 not found → add {2:0}
+
+i=1, val=7, complement=9-7=2
+     map = {2:0} → 2 FOUND at index 0!
+     return [0, 1] ✅
+
+🔴 Approach 1 — Brute Force
+
+public int[] twoSum(int[] nums, int target) {
+    for (int i = 0; i < nums.length; i++) {
+        for (int j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] == target)
+                return new int[]{i, j};
+        }
+    }
+    return new int[]{-1, -1};
+}
+
+ComplexityTimeO(n²) — every pair checkedSpaceO(1) — no extra structure
+
+🟢 Approach 2 — HashMap (Optimal — Your Solution!)
+
+public int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> map = new HashMap<>();
+    // map stores {value → index}
+
+    for (int i = 0; i < nums.length; i++) {
+        int complement = target - nums[i];
+
+        if (map.containsKey(complement)) {
+            return new int[]{map.get(complement), i};
+        }
+
+        map.put(nums[i], i);
+    }
+    return new int[]{-1, -1};
+}
+
+ComplexityTimeO(n) — single passSpaceO(n) — map stores up to n elements
+
+🔍 How to Identify This Problem
+SignalExampleFind two elements"two numbers"That satisfy a condition"add up to target"Return indices not values"return indices"Unsorted arrayno mention of sorted
+
+🧠 Core Insight to Remember
+
+At every index ask:
+"Have I seen the complement before?"
+
+complement = target - nums[i]
+
+If YES → found our pair!
+If NO  → store current value for future lookups
+
+WHY build as you go?
+→ Avoids duplicate index usage
+→ Simpler than two-pass approach
+→ Handles duplicate values correctly
+   nums=[3,3], target=6 → returns [0,1] ✅
+
